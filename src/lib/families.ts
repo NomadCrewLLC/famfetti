@@ -1,3 +1,5 @@
+import { useFamilyStore } from '@/store/family';
+
 import { supabase } from './supabase/client';
 
 export type Family = {
@@ -12,7 +14,9 @@ export type Family = {
 export async function createFamily(name: string): Promise<Family> {
   const { data, error } = await supabase.rpc('create_family', { p_name: name });
   if (error) throw error;
-  return data as Family;
+  const family = data as Family;
+  useFamilyStore.getState().setActiveFamily(family.id);
+  return family;
 }
 
 export async function joinFamily(inviteCode: string): Promise<Family> {
@@ -20,7 +24,9 @@ export async function joinFamily(inviteCode: string): Promise<Family> {
     p_invite_code: inviteCode,
   });
   if (error) throw error;
-  return data as Family;
+  const family = data as Family;
+  useFamilyStore.getState().setActiveFamily(family.id);
+  return family;
 }
 
 export async function getFamily(familyId: string): Promise<Family> {

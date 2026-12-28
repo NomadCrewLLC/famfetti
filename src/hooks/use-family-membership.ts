@@ -35,7 +35,8 @@ export function useFamilyMembershipBootstrap() {
         .limit(1)
         .maybeSingle();
 
-      if (cancelled) return;
+      // Creating or joining a family can finish while this initial lookup is in flight.
+      if (cancelled || useFamilyStore.getState().activeFamilyId) return;
 
       if (error) {
         // Fail open to onboarding rather than blocking the user on a splash.
