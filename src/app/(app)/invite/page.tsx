@@ -12,12 +12,16 @@ import { useFamilyStore } from '@/store/family';
 export default function InvitePage() {
   const activeFamilyId = useFamilyStore((s) => s.activeFamilyId);
 
+  const hasFamily = useFamilyStore((s) => s.hasFamily);
   const [family, setFamily] = useState<Family | null>(null);
   const [loading, setLoading] = useState(true);
   const [inviteLink, setInviteLink] = useState<string | null>(null);
 
   useEffect(() => {
     if (!activeFamilyId) return;
+    setLoading(true);
+    setFamily(null);
+    setInviteLink(null);
     let cancelled = false;
 
     (async () => {
@@ -72,7 +76,16 @@ export default function InvitePage() {
     }
   };
 
-  if (loading) {
+  if (hasFamily === false || (!loading && !family)) {
+    return (
+      <Container size={800} px="lg" pt="lg">
+        <Text>Could not load your family’s invite code.</Text>
+        <Button mt="md" onClick={() => window.location.reload()}>Try again</Button>
+      </Container>
+    );
+  }
+
+  if (loading || !activeFamilyId || family?.id !== activeFamilyId) {
     return (
       <Container size={800} px="lg" pt="lg">
         <LoadingState />
